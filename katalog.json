@@ -1,0 +1,442 @@
+{
+ "format": 1,
+ "version": "karti-20270101-6",
+ "date": "20270101",
+ "valhalla": "3.9.1",
+ "attribution": "© OpenStreetMap contributors",
+ "license": "https://opendatacommons.org/licenses/odbl/1-0/",
+ "regions": [
+  {
+   "id": "baden-wuerttemberg",
+   "name": "Baden-Württemberg",
+   "bbox": [
+    7.492600197564379,
+    47.51263282833348,
+    10.513734716977691,
+    49.81037676835097
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/baden-wuerttemberg.tar",
+     "size": 952432640,
+     "sha256": "7945fa53d6694f3f095ff01b13a93576c76b233c99758265e46391a226114021"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/baden-wuerttemberg.pmtiles",
+     "size": 724028778,
+     "sha256": "98ddd8fb92a0609564cae35c4bf1a76e24ffac91caf5d0b36c51a5c2807286fb"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/baden-wuerttemberg.db",
+     "size": 195518464,
+     "sha256": "e9a5b8a44cc9f71fe60a02b241f00e5e104af2d868c575944d903e7d948032e2"
+    }
+   }
+  },
+  {
+   "id": "bayern",
+   "name": "Bayern",
+   "bbox": [
+    8.956755410330311,
+    47.25081029656188,
+    13.858266144894493,
+    50.583900188317074
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/bayern.tar",
+     "size": 1354987520,
+     "sha256": "a18185e96d264796c4208cc08f273a2a681b403d40b95ec9ac24a4ab8f96373e"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/bayern.pmtiles",
+     "size": 1034020748,
+     "sha256": "4f824438dd8f38ac701b1889fb9c11b1eea47fe96232c7370b091017cf01be47"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/bayern.db",
+     "size": 189698048,
+     "sha256": "d7e89b36db9a502f645d4b661b15294bb45e783ddaff9777d799e6163b0fe417"
+    }
+   }
+  },
+  {
+   "id": "berlin",
+   "name": "Berlin",
+   "bbox": [
+    13.070427614470052,
+    52.318260827024154,
+    13.781160308614101,
+    52.69549261096346
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/berlin.tar",
+     "size": 241930240,
+     "sha256": "f63756cb04e9a24e2852159a9d3060db6a38af227b129491af071c5a09d25aca"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/berlin.pmtiles",
+     "size": 74234513,
+     "sha256": "a1919a3e46d6db82f8cdb45f91dbb6e08c61543bbf264f9bbd6a84ef18951f13"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/berlin.db",
+     "size": 33230848,
+     "sha256": "8904563ed316e0103f218f86c5ff266150068daa46a3c98d88d2b35d8e42d992"
+    }
+   }
+  },
+  {
+   "id": "brandenburg",
+   "name": "Brandenburg",
+   "bbox": [
+    11.246862704188121,
+    51.33901147110682,
+    14.783789071721623,
+    53.578238155190405
+   ],
+   "files": {
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/brandenburg.pmtiles",
+     "size": 306182913,
+     "sha256": "beb323e8836ad7356d1112c28bd8e41b1fe216d92eee3842812718aad7cf02de"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/brandenburg.db",
+     "size": 56909824,
+     "sha256": "1a7984db110a87a2d0bb785ce662fa19821b129c3d77c806733794939cb7b5df"
+    },
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/brandenburg.tar",
+     "size": 519127040,
+     "sha256": "6bd95e1eb85161563639e84466b60426770cd9883c450017280c7915a8b54b20"
+    }
+   }
+  },
+  {
+   "id": "bremen",
+   "name": "Bremen",
+   "bbox": [
+    8.461803059873063,
+    52.991291463849144,
+    9.01018374895859,
+    53.63018315024593
+   ],
+   "files": {
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/bremen.pmtiles",
+     "size": 28083047,
+     "sha256": "623c772537696ac9d5dc0d24028d147143ba4702f2111f608ae567c2c4902467"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/bremen.db",
+     "size": 10723328,
+     "sha256": "4d879b996171c65d877d6454679c9c234a6232dd28cb1b64199ce7c621ee3c1a"
+    },
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/bremen.tar",
+     "size": 118702080,
+     "sha256": "0048f8d527ab4eabcc46e689fb0001afd19142417c88ebb1c562e16abf485a58"
+    }
+   }
+  },
+  {
+   "id": "hamburg",
+   "name": "Hamburg",
+   "bbox": [
+    8.084589435863927,
+    53.37551316706221,
+    10.345036182677408,
+    54.04757282002628
+   ],
+   "files": {
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/hamburg.pmtiles",
+     "size": 50997694,
+     "sha256": "eba0f079578f2043bc7cdb24211d83839f4ed3b7e84d4dea92493e69f9120b78"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/hamburg.db",
+     "size": 20226048,
+     "sha256": "9b98139e494c91d6e654cd1966909615ab5d554f7c1be3fc4674d21f43798b5c"
+    },
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/hamburg.tar",
+     "size": 183756800,
+     "sha256": "c0af260093ca8a84a620b19f6103f328c1bda8f2d5e8a45424c9d10a69e29585"
+    }
+   }
+  },
+  {
+   "id": "hessen",
+   "name": "Hessen",
+   "bbox": [
+    7.753055273106271,
+    49.37667492909305,
+    10.254761128157076,
+    51.67770031088878
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/hessen.tar",
+     "size": 717342720,
+     "sha256": "f10efb31a7b78e20f0600e6bf171cb3c8aefaa254667d43c3b4383cdbeba901a"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/hessen.pmtiles",
+     "size": 413147995,
+     "sha256": "f5d979a726341f1381a5da61d5929ca86b40f005069813973bbea20cb50b08cd"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/hessen.db",
+     "size": 109510656,
+     "sha256": "0f19519a2c3b6cf6c6867411d3862671d0c22db9e99d25ae01a8289390cf5b5c"
+    }
+   }
+  },
+  {
+   "id": "mecklenburg-vorpommern",
+   "name": "Mecklenburg-Vorpommern",
+   "bbox": [
+    10.574706849858073,
+    53.0903605762346,
+    14.43220121959026,
+    54.904943535141854
+   ],
+   "files": {
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/mecklenburg-vorpommern.pmtiles",
+     "size": 214338052,
+     "sha256": "6b3e704cc70f901d9c10ee91ef1a31d0bbc7761c7a008cc313fcc8cb62649ab9"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/mecklenburg-vorpommern.db",
+     "size": 30871552,
+     "sha256": "cff7afc05fa886576ecd7c9ec6ce655a8e449cc91da8b0735e346976830928bf"
+    },
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/mecklenburg-vorpommern.tar",
+     "size": 234045440,
+     "sha256": "ea1acbe2df123ca85a3e65afa87813843ef3c450a4ebbbfadb3c688ac1d33812"
+    }
+   }
+  },
+  {
+   "id": "niedersachsen",
+   "name": "Niedersachsen",
+   "bbox": [
+    6.326837355766693,
+    51.27524780715707,
+    11.617973818969263,
+    54.15781719559175
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/niedersachsen.tar",
+     "size": 821043200,
+     "sha256": "ca3f5a24c2d441048b7b5df16abe40634be8918b958478deed3b6592ff4e1ac2"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/niedersachsen.pmtiles",
+     "size": 687998875,
+     "sha256": "7ee3c836b467bb9bf21b5e96ae3c313a178977ed46b6515f0f6f563f40783fa3"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/niedersachsen.db",
+     "size": 157089792,
+     "sha256": "92c2ff6d2f0047c124f5664d36377061b5db5f149a5466faa3c60b8a1bb96b43"
+    }
+   }
+  },
+  {
+   "id": "nordrhein-westfalen",
+   "name": "Nordrhein-Westfalen",
+   "bbox": [
+    5.84814916271187,
+    50.303368780969905,
+    9.481191620236979,
+    52.551246308932356
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/nordrhein-westfalen.tar",
+     "size": 1083463680,
+     "sha256": "7d8e164e3e9c001b83e3ba344f413d2d1906c8cebfbcbda93c82b437a5878ef6"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/nordrhein-westfalen.pmtiles",
+     "size": 920713031,
+     "sha256": "a2dcf3a1f92280f0df561c419fc88de9f4707727569ccf888d99058b1b37650a"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/nordrhein-westfalen.db",
+     "size": 275525632,
+     "sha256": "fa895b9a88a734357c2585153482514ccb13770b4b0845f085450405f90817fa"
+    }
+   }
+  },
+  {
+   "id": "rheinland-pfalz",
+   "name": "Rheinland-Pfalz",
+   "bbox": [
+    6.092291075082781,
+    48.946976120376235,
+    8.5271093693588,
+    50.962110642774455
+   ],
+   "files": {
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/rheinland-pfalz.pmtiles",
+     "size": 369413722,
+     "sha256": "a2b3d5b1103cfcdf2f75240dd2187cedbe4abac1fe1bee5c809d017f892260a8"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/rheinland-pfalz.db",
+     "size": 90836992,
+     "sha256": "8503b1116089f7025838c6a461f11c66924e211dc7492166a7f664dda6ca6933"
+    },
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/rheinland-pfalz.tar",
+     "size": 612423680,
+     "sha256": "24cf4555f6aa25f45d9ea77ca41f966bfede4ec4dd47e1bd58a637dac5d715b6"
+    }
+   }
+  },
+  {
+   "id": "saarland",
+   "name": "Saarland",
+   "bbox": [
+    6.335791453029633,
+    49.09218321346504,
+    7.424540936565829,
+    49.658771619307565
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/saarland.tar",
+     "size": 83036160,
+     "sha256": "f48d1edc92d74a5b37dbfb4cfb9c3433c7717098e87a9295420c2a74d113fa4c"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/saarland.pmtiles",
+     "size": 68473032,
+     "sha256": "38db56dc422c178f2491d76bbcbcf81cc672050d6cfe6c8e5a90a89309f3ab24"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/saarland.db",
+     "size": 19902464,
+     "sha256": "468d9aa00a1cdef0900c5b802e8fa9b346b760f9e46be26253ffbef09a1b8639"
+    }
+   }
+  },
+  {
+   "id": "sachsen",
+   "name": "Sachsen",
+   "bbox": [
+    11.852641304657258,
+    50.15220156811071,
+    15.061416889843786,
+    51.704777498805704
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/sachsen.tar",
+     "size": 425308160,
+     "sha256": "db9c5daceed5724b121094f36849c6f58b21b45bf162261375e21d6c654aef7d"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/sachsen.pmtiles",
+     "size": 317326111,
+     "sha256": "6084b8f9b09833cd0303526b353b8732dcd0ad3833db8bf8ee001aebe7a90e43"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/sachsen.db",
+     "size": 67022848,
+     "sha256": "74dd53838099e63a7e3ccd717280240d93d37bfe571b9c5dc38c0e51a496060c"
+    }
+   }
+  },
+  {
+   "id": "sachsen-anhalt",
+   "name": "Sachsen-Anhalt",
+   "bbox": [
+    10.540963459582706,
+    50.917849395992725,
+    13.206742548451146,
+    53.06176969249564
+   ],
+   "files": {
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/sachsen-anhalt.pmtiles",
+     "size": 236687471,
+     "sha256": "8bce586f9eb18c44a20183102b760c46098b2b5156e7a91512e6a8bcad4b746e"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/sachsen-anhalt.db",
+     "size": 38080512,
+     "sha256": "2b8f0fe496b4e9671b4f178bc93dee17b23633aaf8297f6729d9bd4ee80c54c0"
+    },
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/sachsen-anhalt.tar",
+     "size": 348590080,
+     "sha256": "d1d45d3e6eb814932baabd015a60105888fc6783cdace52915a3d3690bd03ba3"
+    }
+   }
+  },
+  {
+   "id": "schleswig-holstein",
+   "name": "Schleswig-Holstein",
+   "bbox": [
+    7.50165864953065,
+    53.33982681681924,
+    11.692351978198623,
+    55.11912975227945
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/schleswig-holstein.tar",
+     "size": 335646720,
+     "sha256": "bf5ac851d5fd8b34a205e64732bb6cde7d8cb8da805af0b44400249158711461"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/schleswig-holstein.pmtiles",
+     "size": 228415883,
+     "sha256": "10ba329e4b68814193ae4a2474ae092afc8d2aa5438084db1700e39be97e0c45"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/schleswig-holstein.db",
+     "size": 48340992,
+     "sha256": "e53a3d291711a0d53d57ccd795fe96985e0bc4b41fead34c469a4cd3b5c9b8fd"
+    }
+   }
+  },
+  {
+   "id": "thueringen",
+   "name": "Thüringen",
+   "bbox": [
+    9.857061871809002,
+    50.18448166254918,
+    12.673880337397021,
+    51.6691112166416
+   ],
+   "files": {
+    "roads": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/thueringen.tar",
+     "size": 383416320,
+     "sha256": "e26ffe9f286951feaefb27e2d51e7a7bfad7a9bc9a7ee1844704c595a931f224"
+    },
+    "map": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/thueringen.pmtiles",
+     "size": 230912736,
+     "sha256": "cea8128853a630426277c9fa1b64c41a1f623c1c0ddd7aebfb680a904c3909dd"
+    },
+    "addresses": {
+     "url": "https://github.com/scriptnes/navi-karti/releases/download/karti-20270101-6/thueringen.db",
+     "size": 35446784,
+     "sha256": "0ba8dafb318c94f89b9501ffcb297fbd488f4693f5965384ff6e17fb430dd1cf"
+    }
+   }
+  }
+ ]
+}
