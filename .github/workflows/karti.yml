@@ -63,7 +63,7 @@ jobs:
           mkdir src
           for r in $PBF; do
             [ "$r" = germany ] && u=europe/germany || u="europe/germany/$r"
-            curl -fL --retry 5 -C - -o "src/$r.osm.pbf" "https://download.geofabrik.de/$u-latest.osm.pbf"; done
+            curl -fL --retry 8 --retry-all-errors --retry-delay 20 -C - -o "src/$r.osm.pbf" "https://download.geofabrik.de/$u-latest.osm.pbf"; done
           if [ "$(ls src | wc -l)" -gt 1 ]; then osmium merge src/*.pbf -o all.osm.pbf && rm -r src; else mv src/*.pbf all.osm.pbf; fi
           ls -lh all.osm.pbf
       - name: Пътища
@@ -76,7 +76,7 @@ jobs:
         run: |
           mkdir packs
           for o in ${{ needs.start.outputs.names }}; do
-            curl -fsSL --retry 5 -o o.poly "https://download.geofabrik.de/europe/germany/$o.poly"
+            curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 -o o.poly "https://download.geofabrik.de/europe/germany/$o.poly"
             rm -rf gj && mkdir gj && python tools/poly2geojson.py o.poly gj/o.geojson
             python - "$o" <<'P'
           import json, os, sys
@@ -96,7 +96,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
-      max-parallel: 4
+      fail-fast: false
+      max-parallel: 3
       matrix: { o: "${{ fromJSON(needs.start.outputs.list) }}" }
     steps:
       - uses: actions/checkout@v4
@@ -110,10 +111,10 @@ jobs:
       - name: Карта и адреси
         env: { O: "${{ matrix.o }}", D: "${{ needs.start.outputs.date }}" }
         run: |
-          curl -fsSL --retry 5 -o o.poly "https://download.geofabrik.de/europe/germany/$O.poly"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 -o o.poly "https://download.geofabrik.de/europe/germany/$O.poly"
           python tools/poly2geojson.py o.poly o.geojson
           go-pmtiles extract "https://build.protomaps.com/$D.pmtiles" "$O.pmtiles" --region=o.geojson > /dev/null
-          curl -fL --retry 5 -C - -o o.osm.pbf "https://download.geofabrik.de/europe/germany/$O-latest.osm.pbf"
+          curl -fL --retry 8 --retry-all-errors --retry-delay 20 -C - -o o.osm.pbf "https://download.geofabrik.de/europe/germany/$O-latest.osm.pbf"
           osmium tags-filter o.osm.pbf nw/addr:housenumber nw/shop nw/office nw/craft nw/amenity nw/healthcare nw/tourism nw/industrial nw/leisure n/place -o f.osm.pbf
           python tools/addresses.py f.osm.pbf "$O.db" "haupt"
           python tools/check_map.py "$O.pmtiles" "$O.db"
