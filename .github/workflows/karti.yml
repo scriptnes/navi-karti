@@ -4,9 +4,6 @@ name: Карти
 on:
   workflow_dispatch:
     inputs:
-      pbf:
-        description: "Данни за пътищата от Geofabrik (germany или няколко области)"
-        default: "germany"
       oblasti:
         description: "Кои области да излязат (празно = всички)"
         default: ""
@@ -43,7 +40,7 @@ jobs:
           { echo "date=$D"; echo "tag=$TAG"; echo "list=$LIST"; echo "names=$(echo "$LIST" | jq -r 'join(" ")')"; } >> "$GITHUB_OUTPUT"
           gh release create "$TAG" --prerelease --title "Карти $D" --notes "Прави се. © OpenStreetMap contributors (ODbL)"
 
-  danni: # само тази задача сваля от Geofabrik: той отказва част от машините на GitHub
+  danni: # данните се свалят само веднъж: Geofabrik отказва част от машините на GitHub
     needs: start
     runs-on: ubuntu-24.04
     timeout-minutes: 120
@@ -52,25 +49,25 @@ jobs:
       - name: Място на диска и инструменти
         run: |
           sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
-          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
-      - name: Сваляне
-        env: { PBF: "${{ inputs.pbf }}", N: "${{ needs.start.outputs.names }}" }
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool python3-shapely
+      - name: Сваляне (първо огледалото на университета в Гьотинген, после Geofabrik)
         run: |
-          mkdir src konturi
-          get() { curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 -o "$2" "$1" || { echo "::error::Geofabrik не отговаря на тази машина. Пусни Re-run failed jobs."; exit 1; }; }
-          for o in $N; do get "https://download.geofabrik.de/europe/germany/$o.poly" "konturi/$o.poly"
-            python3 tools/poly2geojson.py "konturi/$o.poly" "konturi/$o.geojson"; done
-          for r in $PBF; do
-            [ "$r" = germany ] && u=europe/germany || u="europe/germany/$r"
-            get "https://download.geofabrik.de/$u-latest.osm.pbf" "src/$r.osm.pbf"; done
-          if [ "$(ls src | wc -l)" -gt 1 ]; then osmium merge src/*.pbf -o all.osm.pbf && rm -r src; else mv src/*.pbf all.osm.pbf; fi
-          ls -lh all.osm.pbf
-      - name: Адреси по области
+          for u in https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de https://download.geofabrik.de/europe; do
+            rm -f all.osm.pbf
+            curl -fsSL --retry 4 --retry-all-errors --retry-delay 15 -o all.osm.pbf "$u/germany-latest.osm.pbf" || continue
+            curl -fsSL --retry 4 --retry-all-errors --retry-delay 15 "$u/germany-latest.osm.pbf.md5" | awk '{print $1"  all.osm.pbf"}' | md5sum -c - && ok=1 && break
+          done
+          test "$ok" = 1 || { echo "::error::Няма източник с данни. Опитай по-късно."; exit 1; }
+          osmium fileinfo all.osm.pbf | grep -i timestamp; ls -lh all.osm.pbf
+      - name: Контури и адреси по области
         env: { N: "${{ needs.start.outputs.names }}" }
         run: |
+          osmium tags-filter all.osm.pbf r/admin_level=4 -o a.osm.pbf
+          osmium export a.osm.pbf -f geojsonseq --geometry-types=polygon -o a.geojsonseq
+          python3 tools/konturi.py a.geojsonseq konturi $N
           osmium tags-filter all.osm.pbf nw/addr:housenumber nw/shop nw/office nw/craft nw/amenity nw/healthcare nw/tourism nw/industrial nw/leisure n/place -o f.osm.pbf
           mkdir adresi
-          for o in $N; do osmium extract -p "konturi/$o.poly" -s complete_ways f.osm.pbf -o "adresi/$o.osm.pbf"; done
+          for o in $N; do osmium extract -p "konturi/$o.geojson" -s complete_ways f.osm.pbf -o "adresi/$o.osm.pbf"; done
           ls -lh adresi
       - uses: actions/upload-artifact@v4
         with: { name: patishta-pbf, path: all.osm.pbf, retention-days: 2, compression-level: 0 }
