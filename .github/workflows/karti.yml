@@ -43,8 +43,44 @@ jobs:
           { echo "date=$D"; echo "tag=$TAG"; echo "list=$LIST"; echo "names=$(echo "$LIST" | jq -r 'join(" ")')"; } >> "$GITHUB_OUTPUT"
           gh release create "$TAG" --prerelease --title "Карти $D" --notes "Прави се. © OpenStreetMap contributors (ODbL)"
 
-  patishta:
+  danni: # само тази задача сваля от Geofabrik: той отказва част от машините на GitHub
     needs: start
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Място на диска и инструменти
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+      - name: Сваляне
+        env: { PBF: "${{ inputs.pbf }}", N: "${{ needs.start.outputs.names }}" }
+        run: |
+          mkdir src konturi
+          get() { curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 -o "$2" "$1" || { echo "::error::Geofabrik не отговаря на тази машина. Пусни Re-run failed jobs."; exit 1; }; }
+          for o in $N; do get "https://download.geofabrik.de/europe/germany/$o.poly" "konturi/$o.poly"
+            python3 tools/poly2geojson.py "konturi/$o.poly" "konturi/$o.geojson"; done
+          for r in $PBF; do
+            [ "$r" = germany ] && u=europe/germany || u="europe/germany/$r"
+            get "https://download.geofabrik.de/$u-latest.osm.pbf" "src/$r.osm.pbf"; done
+          if [ "$(ls src | wc -l)" -gt 1 ]; then osmium merge src/*.pbf -o all.osm.pbf && rm -r src; else mv src/*.pbf all.osm.pbf; fi
+          ls -lh all.osm.pbf
+      - name: Адреси по области
+        env: { N: "${{ needs.start.outputs.names }}" }
+        run: |
+          osmium tags-filter all.osm.pbf nw/addr:housenumber nw/shop nw/office nw/craft nw/amenity nw/healthcare nw/tourism nw/industrial nw/leisure n/place -o f.osm.pbf
+          mkdir adresi
+          for o in $N; do osmium extract -p "konturi/$o.poly" -s complete_ways f.osm.pbf -o "adresi/$o.osm.pbf"; done
+          ls -lh adresi
+      - uses: actions/upload-artifact@v4
+        with: { name: patishta-pbf, path: all.osm.pbf, retention-days: 2, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: adresi, path: adresi, retention-days: 2, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: konturi, path: konturi, retention-days: 2 }
+
+  patishta:
+    needs: [start, danni]
     runs-on: ubuntu-24.04
     timeout-minutes: 350
     steps:
@@ -57,15 +93,10 @@ jobs:
           sudo apt-get update -q && sudo apt-get install -yq osmium-tool
           pip install -q "pyvalhalla==$VALHALLA" shapely
           df -h / ; free -g ; nproc
-      - name: Данни
-        env: { PBF: "${{ inputs.pbf }}" }
-        run: |
-          mkdir src
-          for r in $PBF; do
-            [ "$r" = germany ] && u=europe/germany || u="europe/germany/$r"
-            curl -fL --retry 8 --retry-all-errors --retry-delay 20 -C - -o "src/$r.osm.pbf" "https://download.geofabrik.de/$u-latest.osm.pbf"; done
-          if [ "$(ls src | wc -l)" -gt 1 ]; then osmium merge src/*.pbf -o all.osm.pbf && rm -r src; else mv src/*.pbf all.osm.pbf; fi
-          ls -lh all.osm.pbf
+      - uses: actions/download-artifact@v4
+        with: { name: patishta-pbf }
+      - uses: actions/download-artifact@v4
+        with: { name: konturi, path: konturi }
       - name: Пътища
         run: |
           mkdir tiles
@@ -76,8 +107,7 @@ jobs:
         run: |
           mkdir packs
           for o in ${{ needs.start.outputs.names }}; do
-            curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 -o o.poly "https://download.geofabrik.de/europe/germany/$o.poly"
-            rm -rf gj && mkdir gj && python tools/poly2geojson.py o.poly gj/o.geojson
+            rm -rf gj && mkdir gj && cp "konturi/$o.geojson" gj/o.geojson
             python - "$o" <<'P'
           import json, os, sys
           c = json.load(open("valhalla.json")); c["mjolnir"]["tile_extract"] = f"{os.getcwd()}/packs/{sys.argv[1]}.tar"
@@ -92,12 +122,12 @@ jobs:
         with: { name: chasti-patishta, path: chasti }
 
   karta:
-    needs: start
+    needs: [start, danni]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 6
       matrix: { o: "${{ fromJSON(needs.start.outputs.list) }}" }
     steps:
       - uses: actions/checkout@v4
@@ -105,18 +135,17 @@ jobs:
         with: { python-version: "3.12" }
       - name: Инструменти
         run: |
-          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
           pip install -q osmium pmtiles mapbox-vector-tile
           GOBIN="$HOME/bin" go install github.com/protomaps/go-pmtiles@latest && echo "$HOME/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@v4
+        with: { name: adresi, path: adresi }
+      - uses: actions/download-artifact@v4
+        with: { name: konturi, path: konturi }
       - name: Карта и адреси
         env: { O: "${{ matrix.o }}", D: "${{ needs.start.outputs.date }}" }
         run: |
-          curl -fsSL --retry 8 --retry-all-errors --retry-delay 20 -o o.poly "https://download.geofabrik.de/europe/germany/$O.poly"
-          python tools/poly2geojson.py o.poly o.geojson
-          go-pmtiles extract "https://build.protomaps.com/$D.pmtiles" "$O.pmtiles" --region=o.geojson > /dev/null
-          curl -fL --retry 8 --retry-all-errors --retry-delay 20 -C - -o o.osm.pbf "https://download.geofabrik.de/europe/germany/$O-latest.osm.pbf"
-          osmium tags-filter o.osm.pbf nw/addr:housenumber nw/shop nw/office nw/craft nw/amenity nw/healthcare nw/tourism nw/industrial nw/leisure n/place -o f.osm.pbf
-          python tools/addresses.py f.osm.pbf "$O.db" "haupt"
+          go-pmtiles extract "https://build.protomaps.com/$D.pmtiles" "$O.pmtiles" --region="konturi/$O.geojson" > /dev/null
+          python tools/addresses.py "adresi/$O.osm.pbf" "$O.db" "haupt"
           python tools/check_map.py "$O.pmtiles" "$O.db"
           python tools/chast.py "$O" "map=$O.pmtiles" "addresses=$O.db"
           gh release upload "${{ needs.start.outputs.tag }}" "$O.pmtiles" "$O.db"
@@ -130,7 +159,7 @@ jobs:
       - uses: actions/checkout@v4
         with: { ref: main }
       - uses: actions/download-artifact@v4
-        with: { path: vsichki }
+        with: { path: vsichki, pattern: "chasti-*" }
       - name: Каталогът се сменя последен, когато всичко е качено и проверено
         env: { T: "${{ needs.start.outputs.tag }}" }
         run: |
