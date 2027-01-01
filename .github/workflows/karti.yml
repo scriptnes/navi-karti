@@ -1,0 +1,138 @@
+# Прави офлайн картите по области и ги слага в Releases. Actions -> "Карти" -> Run workflow.
+# Пътищата се смятат веднъж за целия район и после се режат, за да няма шев по границите.
+name: Карти
+on:
+  workflow_dispatch:
+    inputs:
+      pbf:
+        description: "Данни за пътищата от Geofabrik (germany или няколко области)"
+        default: "germany"
+      oblasti:
+        description: "Кои области да излязат (празно = всички)"
+        default: ""
+permissions:
+  contents: write
+concurrency: karti
+env:
+  VALHALLA: "3.9.1" # трябва да се чете от Valhalla в приложението Navi
+  GH_TOKEN: ${{ github.token }}
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.s.outputs.tag }}
+      date: ${{ steps.s.outputs.date }}
+      list: ${{ steps.s.outputs.list }}
+      names: ${{ steps.s.outputs.names }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: s
+        env: { O: "${{ inputs.oblasti }}" }
+        run: |
+          for i in 0 1 2 3 4 5 6; do D=$(date -u -d "-$i day" +%Y%m%d)
+            curl -sfI "https://build.protomaps.com/$D.pmtiles" >/dev/null && break; D=""; done
+          test -n "$D" || { echo "Няма скорошна карта от Protomaps"; exit 1; }
+          LIST=$(python3 - <<'P'
+          import json, os
+          a = json.load(open("oblasti.json")); w = os.environ["O"].split() or list(a)
+          assert set(w) <= set(a), "Непозната област"
+          print(json.dumps(w))
+          P
+          )
+          TAG="karti-$D-$GITHUB_RUN_NUMBER"
+          { echo "date=$D"; echo "tag=$TAG"; echo "list=$LIST"; echo "names=$(echo "$LIST" | jq -r 'join(" ")')"; } >> "$GITHUB_OUTPUT"
+          gh release create "$TAG" --prerelease --title "Карти $D" --notes "Прави се. © OpenStreetMap contributors (ODbL)"
+
+  patishta:
+    needs: start
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Място на диска и инструменти
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+          pip install -q "pyvalhalla==$VALHALLA" shapely
+          df -h / ; free -g ; nproc
+      - name: Данни
+        env: { PBF: "${{ inputs.pbf }}" }
+        run: |
+          mkdir src
+          for r in $PBF; do
+            [ "$r" = germany ] && u=europe/germany || u="europe/germany/$r"
+            curl -fL --retry 5 -C - -o "src/$r.osm.pbf" "https://download.geofabrik.de/$u-latest.osm.pbf"; done
+          if [ "$(ls src | wc -l)" -gt 1 ]; then osmium merge src/*.pbf -o all.osm.pbf && rm -r src; else mv src/*.pbf all.osm.pbf; fi
+          ls -lh all.osm.pbf
+      - name: Пътища
+        run: |
+          mkdir tiles
+          valhalla_build_config --mjolnir-tile-dir "$PWD/tiles" --mjolnir-tile-extract "$PWD/x.tar" --mjolnir-timezone "" --mjolnir-admin "" > valhalla.json
+          python -m valhalla valhalla_build_tiles -c valhalla.json all.osm.pbf > build.log 2>&1 || { tail -50 build.log; exit 1; }
+          tail -5 build.log; rm all.osm.pbf; du -sh tiles; df -h /
+      - name: Рязане по области
+        run: |
+          mkdir packs
+          for o in ${{ needs.start.outputs.names }}; do
+            curl -fsSL --retry 5 -o o.poly "https://download.geofabrik.de/europe/germany/$o.poly"
+            rm -rf gj && mkdir gj && python tools/poly2geojson.py o.poly gj/o.geojson
+            python - "$o" <<'P'
+          import json, os, sys
+          c = json.load(open("valhalla.json")); c["mjolnir"]["tile_extract"] = f"{os.getcwd()}/packs/{sys.argv[1]}.tar"
+          json.dump(c, open("o.json", "w"))
+          P
+            valhalla_build_extract -c o.json -O -g gj
+            python tools/chast.py "$o" "roads=packs/$o.tar" --poly gj/o.geojson; done
+      - name: Проверка на границите
+        run: python tools/check_roads.py "$PWD/tiles" packs ${{ needs.start.outputs.names }}
+      - run: gh release upload "${{ needs.start.outputs.tag }}" packs/*.tar
+      - uses: actions/upload-artifact@v4
+        with: { name: chasti-patishta, path: chasti }
+
+  karta:
+    needs: start
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      max-parallel: 4
+      matrix: { o: "${{ fromJSON(needs.start.outputs.list) }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Инструменти
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq osmium-tool
+          pip install -q osmium pmtiles mapbox-vector-tile
+          GOBIN="$HOME/bin" go install github.com/protomaps/go-pmtiles@latest && echo "$HOME/bin" >> "$GITHUB_PATH"
+      - name: Карта и адреси
+        env: { O: "${{ matrix.o }}", D: "${{ needs.start.outputs.date }}" }
+        run: |
+          curl -fsSL --retry 5 -o o.poly "https://download.geofabrik.de/europe/germany/$O.poly"
+          python tools/poly2geojson.py o.poly o.geojson
+          go-pmtiles extract "https://build.protomaps.com/$D.pmtiles" "$O.pmtiles" --region=o.geojson > /dev/null
+          curl -fL --retry 5 -C - -o o.osm.pbf "https://download.geofabrik.de/europe/germany/$O-latest.osm.pbf"
+          osmium tags-filter o.osm.pbf nw/addr:housenumber nw/shop nw/office nw/craft nw/amenity nw/healthcare nw/tourism nw/industrial nw/leisure n/place -o f.osm.pbf
+          python tools/addresses.py f.osm.pbf "$O.db" "haupt"
+          python tools/check_map.py "$O.pmtiles" "$O.db"
+          python tools/chast.py "$O" "map=$O.pmtiles" "addresses=$O.db"
+          gh release upload "${{ needs.start.outputs.tag }}" "$O.pmtiles" "$O.db"
+      - uses: actions/upload-artifact@v4
+        with: { name: "chasti-${{ matrix.o }}", path: chasti }
+
+  katalog:
+    needs: [start, patishta, karta]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: vsichki }
+      - name: Каталогът се сменя последен, когато всичко е качено и проверено
+        env: { T: "${{ needs.start.outputs.tag }}" }
+        run: |
+          python3 tools/katalog.py "$T" "${{ needs.start.outputs.date }}" "$VALHALLA" vsichki
+          gh release edit "$T" --prerelease=false --latest --notes "© OpenStreetMap contributors (ODbL). Карта: Protomaps. Пътища и адреси: Geofabrik, Valhalla $VALHALLA."
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add katalog.json && git commit -m "Карти $T" && git push
