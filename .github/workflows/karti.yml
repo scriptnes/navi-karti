@@ -2,10 +2,12 @@
 # Пътищата се смятат веднъж за целия район и после се режат, за да няма шев по границите.
 name: Карти
 on:
+  schedule:
+    - cron: "17 1 1 * *" # на 1-во число всеки месец, 01:17 UTC
   workflow_dispatch:
     inputs:
       oblasti:
-        description: "Кои области да излязат (празно = всички)"
+        description: "Само за проба: кои области (празно = всички; при проба каталогът не се сменя)"
         default: ""
 permissions:
   contents: write
@@ -151,6 +153,7 @@ jobs:
 
   katalog:
     needs: [start, patishta, karta]
+    if: ${{ !inputs.oblasti }} # каталогът винаги е с всички области
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -164,3 +167,11 @@ jobs:
           gh release edit "$T" --prerelease=false --latest --notes "© OpenStreetMap contributors, ODbL 1.0: https://opendatacommons.org/licenses/odbl/1-0/ . Карта: Protomaps. Пътища и адреси: Geofabrik, Valhalla $VALHALLA."
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add katalog.json && git commit -m "Карти $T" && git push
+      - name: Пазят се последните две версии
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | select(.tag_name | startswith("karti-")) | [.id, .tag_name, .prerelease, .created_at] | @tsv' > versii.tsv
+          python3 tools/stari.py versii.tsv katalog.json | while read -r id tag; do
+            echo "Трия $tag"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/releases/$id"
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$tag" || true
+          done
