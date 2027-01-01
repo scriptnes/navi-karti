@@ -90,6 +90,8 @@ def main(src, dst):
     db.executemany("INSERT INTO place(name,norm,kind,lat,lon) VALUES(?,?,?,?,?)", places)
     db.executescript("CREATE INDEX house_i ON house(street_id); CREATE INDEX place_i ON place(norm);")
     db.execute("INSERT INTO meta VALUES('schema','1')")
+    db.execute("INSERT INTO meta VALUES('attribution','© OpenStreetMap contributors')")
+    db.execute("INSERT INTO meta VALUES('license','ODbL 1.0 https://opendatacommons.org/licenses/odbl/1-0/')")
     db.commit()
     db.execute("VACUUM")
     c = {t: db.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in ("street", "house", "poi", "place")}

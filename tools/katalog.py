@@ -18,5 +18,6 @@ for k in sorted(out, key=lambda k: names[k]):
     regions.append({"id": k, "name": names[k], **out[k]})
 assert regions, "Няма области"
 json.dump({"format": 1, "version": tag, "date": date, "valhalla": valhalla, "attribution": "© OpenStreetMap contributors",
+           "license": "https://opendatacommons.org/licenses/odbl/1-0/",
            "regions": regions}, open("katalog.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(regions), "области")

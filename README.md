@@ -15,5 +15,16 @@
 Нови карти: Actions -> **Карти** -> Run workflow.
 
 ## Данни и лиценз
-© OpenStreetMap contributors, [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Източници: [Protomaps](https://protomaps.com), [Geofabrik](https://download.geofabrik.de).
+**© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)**
+
+- Картите в Releases и `katalog.json`: [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), подробно в [LICENSE-DATA.md](LICENSE-DATA.md).
+- Кодът в `tools/` и `.github/`: [MIT](LICENSE).
+- Източници: [Protomaps](https://protomaps.com) и [Geofabrik](https://download.geofabrik.de). Пътищата се смятат с [Valhalla](https://github.com/valhalla/valhalla).
+
+Който показва тези карти, трябва да показва и надписа „© OpenStreetMap contributors“.
 Картите може да са непълни или остарели. Знаците на пътя винаги са с предимство.
+Проектът не е свързан с OpenStreetMap Foundation, Protomaps, Geofabrik или Valhalla.
+
+## English
+Offline map packs of Germany by federal state for the Navi app: basemap (PMTiles), routing tiles (Valhalla) and
+address search (SQLite). Map data © OpenStreetMap contributors, ODbL 1.0. Code: MIT.
