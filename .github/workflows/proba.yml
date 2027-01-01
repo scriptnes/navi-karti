@@ -1,0 +1,19 @@
+name: proba
+on: { push: { branches: [proba] } }
+permissions: { contents: read }
+jobs:
+  p:
+    runs-on: ubuntu-24.04
+    strategy: { fail-fast: false, matrix: { n: [1, 2, 3, 4] } }
+    steps:
+      - run: |
+          for u in https://download.geofabrik.de/europe/germany-latest.osm.pbf https://download.geofabrik.de/europe/germany/hessen.poly \
+            https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/germany-latest.osm.pbf \
+            https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/ \
+            https://download.openstreetmap.fr/extracts/europe/germany-latest.osm.pbf \
+            https://download.openstreetmap.fr/extracts/europe/germany/hessen-latest.osm.pbf \
+            https://download.openstreetmap.fr/polygons/europe/germany/hessen.poly \
+            https://download.openstreetmap.fr/extracts/europe/germany/ ; do
+            echo "R $(curl -sIL -m 25 -o /tmp/h -w '%{http_code} %{errormsg}' "$u") $(grep -iE 'content-length|last-modified' /tmp/h | tr -d '\r' | tr '\n' ' ') $u"; done
+          curl -sL -m 25 https://download.openstreetmap.fr/extracts/europe/germany/ | grep -oE 'href="[^"]+"' | head -60 | tr '\n' ' ' | sed 's/^/L /'; echo
+          curl -sL -m 25 https://ftp5.gwdg.de/pub/misc/openstreetmap/download.geofabrik.de/ | grep -oE 'href="[^"]*german[^"]*"' | head -30 | tr '\n' ' ' | sed 's/^/G /'
